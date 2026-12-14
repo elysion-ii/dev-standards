@@ -7,14 +7,15 @@ created: {{DATE}}
 
 Application-specific rules for {{APP_NAME}}. Write only deltas and overrides against the
 shared and stack rules in `docs/rules/` — never copy shared or stack rule text here.
-On conflict, this file wins.
+On conflict, this file wins. The reasons for these rules are in `{{APP_NAME}}.rationale.md`
+beside this file.
 
 ## Repository Language
 
-- `AGENTS.md`, this file, and all other agent instruction files in this repository are written in **English**
-- **Code comments are written in English**
-- Keep rules concise and declarative. Do NOT include concrete code examples unless absolutely necessary — reference the relevant source file/method instead
+- **Instruction files in English**: `AGENTS.md`, this file and its rationale file, and all other agent instruction files in this repository are written in **English**
+- **Code comments in English**: code comments are written in **English**
+- **Concise, declarative rules**: keep rules concise and declarative. Include a concrete code example only where a reference to the relevant source file/method cannot show the point; otherwise reference the source file/method
 
 ## Application Rules
 
-(No application-specific rules yet. Add them here as they emerge, stating each rule's reason inline and offloading rejected alternatives or revisit conditions to an ADR.)
+(No application-specific rules yet. Add them here as they emerge — the rules only — and give each rule's reason under the same heading and label in `{{APP_NAME}}.rationale.md`, offloading rejected alternatives or revisit conditions to an ADR.)

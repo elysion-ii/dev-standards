@@ -21,7 +21,7 @@ STANDARDS_TAG        = the newest semver tag on the remote, resolved in Phase 2
 MAPPING              = <STD>/dist/templates/dotnet/mapping.md
 MAPPING_FORMAT       = 2   (the .NET mapping format this copy of the skill is written for)
 RULES_MAPPING        = <STD>/dist/templates/shared/rules-mapping.md
-RULES_MAPPING_FORMAT = 1   (the shared rules mapping format used for the prerequisite check)
+RULES_MAPPING_FORMAT = 2   (the shared rules mapping format used for the prerequisite check)
 ```
 
 This skill carries no list of target paths and no mechanism markers. Both are read from `MAPPING` in the clone, so the target state always matches the templates of the tag being applied.
@@ -74,8 +74,8 @@ Batch questions with `AskUserQuestion`, up to 4 per call, repeating calls until 
 3. **Check mapping formats.** Read `MAPPING` and `RULES_MAPPING` in full. Confirmation: `MAPPING` states `Mapping format: <MAPPING_FORMAT>` and `RULES_MAPPING` states `Mapping format: <RULES_MAPPING_FORMAT>`. If either is missing or states another number, STOP (deleting `.dev-standards`) and report that this skill requires `.NET` mapping format `<MAPPING_FORMAT>` and rules mapping format `<RULES_MAPPING_FORMAT>`, and must be re-copied from `<STANDARDS_TAG>` (`skills/retrofit-dotnet-app/`). Do not interpret a mapping of another format.
 
 4. **Check `docs/rules/` synchronization prerequisite.** Compare local `docs/rules/` against `RULES_MAPPING`:
-   - Check whether all **Universal shared rules** and the `.NET` core stack rule from `RULES_MAPPING` exist locally and match `<STD>/<Source>` (and if `clientPackaging = true`, whether `client.md` and `dotnet-client.md` match `<STD>/<Source>`), and whether every other managed rule filename from `RULES_MAPPING` that exists in `docs/rules/` matches `<STD>/<Source>` (note any stale or unrecognized `.md` file in `docs/rules/` outside `docs/rules/<APP>.md`).
-   - If `docs/rules/` is missing required rules, out of date, or holds files outside `RULES_MAPPING` and `<APP>.md`: warn the user and ask via `AskUserQuestion`:
+   - Check, for each row of `RULES_MAPPING` concerned, both files of the pair — the rule file against `<STD>/<Source>` and its rationale file against `<STD>/<Rationale source>`: whether all **Universal shared rules** and the `.NET` core stack rule exist locally and match (and if `clientPackaging = true`, whether the `client.md` and `dotnet-client.md` pairs match), and whether every other managed rule or rationale filename from `RULES_MAPPING` that exists in `docs/rules/` matches (note any stale or unrecognized `.md` file in `docs/rules/` outside `docs/rules/<APP>.md` and `docs/rules/<APP>.rationale.md`).
+   - If `docs/rules/` is missing required rule or rationale files, is out of date, or holds files outside `RULES_MAPPING`, `<APP>.md`, and `<APP>.rationale.md`: warn the user and ask via `AskUserQuestion`:
      - **Stop now and run `/sync-rules` first (Recommended)** — delete `./.dev-standards` (`rm -rf .dev-standards`) and stop cleanly so the user runs `/sync-rules` before returning to `/retrofit-dotnet-app`.
      - **Proceed with template/gate convergence only** — continue Phase 3–6 against `<STANDARDS_TAG>` and run `/sync-rules` immediately afterwards.
 
@@ -91,7 +91,7 @@ Batch questions with `AskUserQuestion`, up to 4 per call, repeating calls until 
    | Class | Reconcile action |
    |---|---|
    | mechanism | port or add (Phase 3.1) |
-   | authored | ensure-exists / migrate in Phase 5 (`app-rules`, `spec`, `code-map.md`) |
+   | authored | ensure-exists / migrate in Phase 5 (`app-rules` and its rationale file, `spec`, `code-map.md`) |
    | substance | **no template diff, no overwrite** (`audit-repo` audits code once convergence completes) |
 
 ---
@@ -131,14 +131,15 @@ Execute the approved plan, in this order: adds → mechanism ports → retiremen
 Judgment work — each step reads its governing rule file first (`docs/rules/` if synced, or `<STD>/dist/rules/` for the rules being targeted), asks when debatable.
 
 1. **Rule text → `docs/rules/<APP>.md`, router, and Code Map (`docs/references/code-map.md`).**
-   - Generate `docs/rules/<APP>.md` from `{lang}/app-rules.md.tmpl` (`{{DATE}}` = `date +%F`) if missing, then merge every rule found in legacy stores (`.claude/CLAUDE.md`, `.claude/rules/*.md`, pre-existing root `CLAUDE.md`/`AGENTS.md` body), classifying each:
+   - Generate `docs/rules/<APP>.md` from `{lang}/app-rules.md.tmpl` and `docs/rules/<APP>.rationale.md` from `{lang}/app-rules.rationale.md.tmpl` (`{{DATE}}` = `date +%F`) for whichever is missing, then merge every rule found in legacy stores (`.claude/CLAUDE.md`, `.claude/rules/*.md`, pre-existing root `CLAUDE.md`/`AGENTS.md` body), classifying each:
      - covered by the shared/stack rules → drop
      - conflicts with shared/stack rules (deliberate override) → carry over cleanly
      - facts/commands → keep in `AGENTS.md`
      - repository-specific rule → carry over intact
+   - Every rule carried over, and every rule already in `docs/rules/<APP>.md`, keeps only its rule text there; its reason goes to `docs/rules/<APP>.rationale.md` under the same heading and label (`documentation.md` Category Notes). Move reasons already written inline in `docs/rules/<APP>.md` into the rationale file. Where a rule states no reason, ask the user for it in a question round — never infer one from code or comments.
    - Ensure `docs/references/code-map.md` exists (generate from `{lang}/code-map.md.tmpl` if missing). If an existing `AGENTS.md` has an inline `## Shared Knowledge` (or entry-point) table, judge every row against `standard.md` (One Home per Piece of Knowledge) and `documentation.md` (Code Map): migrate valid feature-folder and shared-mechanism rows into `docs/references/code-map.md`, omit single-type non-mechanism rows, and report duplicated knowledge rather than listing it.
    - Compose `AGENTS.md` per `{lang}/AGENTS.md.tmpl` with real project values, filled Applications table, `## Code Map` pointing to `docs/references/code-map.md` (no inline table, no rule text), and the template text processed as **Processing** in `MAPPING` defines (conditional blocks by `clientPackaging`, then tokens) — no conditional-block marker or token remains; write `CLAUDE.md` as `@AGENTS.md`; remove emptied legacy stores per Round 2 decisions.
-   - Confirmation: no rule text, no inline code map table, no enumeration of selectively distributed rule files, and no conditional-block marker or token remain in `AGENTS.md`.
+   - Confirmation: no rule text, no inline code map table, no enumeration of selectively distributed rule files, and no conditional-block marker or token remain in `AGENTS.md`; `docs/rules/<APP>.md` holds no reasons, and `docs/rules/<APP>.rationale.md` has a reason for each of its rules under the matching heading and label.
 
 2. **Specification.** Ensure `docs/specs/<APP>.md` exists (generate `{lang}/spec.md.tmpl`, filling Purpose/Scope from README/`AGENTS.md`; pair existing spec under another name in Applications table or rename with `git mv` after asking).
    Judge whether `docs/specs/<APP>.md` meets `specs.md` for every decision of `<APP>` — every applicable question answered by a requirement or recorded in the ledgers (`specs.md`, Questions and Ledgers). If any decision lacks complete answers (including a skeleton), record the negative judgment with a concrete decision/question example and name `/specify-app` in the report.
@@ -184,6 +185,6 @@ Report:
   3. Run **`/specify-app`** after committing if Phase 5 step 2 judged `docs/specs/<APP>.md` incomplete under `docs/rules/specs.md`
 - Proposed commit split (do NOT commit until user confirms):
   1. Mechanism introduction (`.editorconfig`, `Directory.Build.props`, `BannedSymbols.txt`, build scripts, hooks, and installer scripts if `clientPackaging = true`)
-  2. Router, Code Map, and rule consolidation (`AGENTS.md`, `CLAUDE.md`, `docs/references/code-map.md`, `docs/rules/<APP>.md`, `docs/specs/<APP>.md`, legacy removals)
+  2. Router, Code Map, and rule consolidation (`AGENTS.md`, `CLAUDE.md`, `docs/references/code-map.md`, `docs/rules/<APP>.md`, `docs/rules/<APP>.rationale.md`, `docs/specs/<APP>.md`, legacy removals)
   3. Mechanical bulk formatting changes (`dotnet format` diff)
   4. Documentation placement (moves, renames, front matter, path reference updates)

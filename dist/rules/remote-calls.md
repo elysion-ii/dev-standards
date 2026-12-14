@@ -9,17 +9,17 @@ secrets carried in requests, see `security.md` when present.
 
 ## Timeouts and Cancellation
 
-- **Set explicit timeouts on every call**: configure both connection timeouts and overall operation timeouts explicitly on every outbound network request (never relying on infinite defaults), so an unresponsive remote system cannot hang callers or exhaust threads (`specs.md` UNAVAILABLE, LOOPS); centralize default client timeout policy per `standard.md` (One Home per Piece of Knowledge).
-- **Propagate cancellation**: pass caller cancellation into outbound network I/O so aborted or timed-out operations release sockets and resources promptly (`standard.md` Synchronous vs Asynchronous).
+- **Set explicit timeouts on every call**: configure both connection timeouts and overall operation timeouts explicitly on every outbound network request (never relying on infinite defaults; `specs.md` UNAVAILABLE, LOOPS); centralize default client timeout policy per `standard.md` (One Home per Piece of Knowledge).
+- **Propagate cancellation**: pass caller cancellation into outbound network I/O (`standard.md` Synchronous vs Asynchronous).
 
 ## Bounded Retries
 
 - **Retry transient failures only on idempotent operations**: automatically retry only transient transport or temporary availability errors, and only for operations safe to repeat (naturally idempotent operations or operations carrying a caller-fixed idempotency key per `specs.md` REPEAT).
-- **Bound retries with exponential backoff and jitter**: enforce a strict maximum retry count or total elapsed deadline measured by the application itself (`specs.md` LOOPS), increasing delay between attempts with randomized jitter so synchronized clients do not overwhelm recovering services.
+- **Bound retries with exponential backoff and jitter**: enforce a strict maximum retry count or total elapsed deadline measured by the application itself (`specs.md` LOOPS), increasing delay between attempts with randomized jitter.
 
 ## Connection Reuse
 
-- **Reuse managed network clients and connection pools**: share long-lived HTTP/network client instances or connection pools across requests rather than instantiating and tearing down clients per call (which exhausts sockets and ephemeral ports), while configuring pool connection lifetimes so DNS updates take effect without application restarts.
+- **Reuse managed network clients and connection pools**: share long-lived HTTP/network client instances or connection pools across requests rather than instantiating and tearing down clients per call, while configuring pool connection lifetimes so DNS updates take effect without application restarts.
 
 ## Transport Identity and Response Boundaries
 

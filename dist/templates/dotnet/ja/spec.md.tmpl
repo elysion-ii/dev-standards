@@ -9,8 +9,11 @@ created: {{DATE}}
 書かない。spec-first: ここに書かれていない振る舞いが必要な変更は、**実装前に**本書を変更する
 (`docs/rules/standard.md` の Specifications 節を参照)。
 
-正本の優先順位: table-driven テスト > 本仕様書 > 現行コード。規範的な入出力の詳細は徐々に
-テストへ移す。テストと本書が食い違う場合はテストが正 — 本書を直す。
+本書は意図する振る舞いを書く。{{APP_NAME}} が実際に何をしているかの正は、テストが検証する
+現行コードであり、本書はそれを決めない。コードやテストと本書が食い違う場合は、その乖離を
+`docs/rules/specs.md`(Classifying an Implementation's Behavior、Handling Each Class)に従って
+解消する(`docs/rules/documentation.md` の Source of Truth)。網羅的な入出力のケースは本書ではなく
+table-driven テストに置く(`docs/rules/documentation.md` の Document Responsibilities)。
 
 ## 目的
 

@@ -43,7 +43,10 @@ the decision maker has not confirmed.
 
 ## Phase 1: Context
 
-1. **Load the rules.** Read the root `AGENTS.md` and every file under `docs/rules/`.
+1. **Load the rules.** Read the root `AGENTS.md` and every rule file under `docs/rules/`
+   (not the `*.rationale.md` files; read the one paired with a rule when its reason is
+   needed — for example, to state in the specification's own words the property a
+   rule-dictated answer protects).
    Confirmation: `docs/rules/specs.md` exists. If it does not, STOP: the repository's
    rules predate `specs.md`, and the user runs `sync-rules` to bring `docs/rules/` onto a
    dev-standards tag that has it first.

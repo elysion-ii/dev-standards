@@ -14,7 +14,7 @@ in `standard.md`; secret management and authorization live in `security.md` when
 
 ## Bounded and Paginated Collections
 
-- **Enforce pagination and maximum page size on variable-length lists**: require explicit pagination and a server-enforced maximum page size on every collection endpoint whose result set grows with stored data, backed by a deterministic total sort order (`db.md` Query Shape and Parameters, when present) so concurrent writes never skip or duplicate items across pages.
+- **Enforce pagination and maximum page size on variable-length lists**: require explicit pagination and a server-enforced maximum page size on every collection endpoint whose result set grows with stored data, backed by a deterministic total sort order (`db.md` Query Shape and Parameters, when present).
 
 ## Backward-Compatible Evolution and Versioning
 
@@ -23,9 +23,9 @@ in `standard.md`; secret management and authorization live in `security.md` when
 ## Request Size and Rate Limits
 
 - **Bound request payload sizes upfront**: enforce explicit maximum sizes for request bodies, headers, and query parameters at the API boundary before buffering requests into memory (complementing `file-exchange.md`, when present, for file uploads).
-- **Enforce rate and concurrency limits**: protect exposed endpoints with explicit per-caller or per-endpoint rate or concurrency bounds, returning standard throttling responses with retry guidance (e.g., `429 Too Many Requests` with `Retry-After`) rather than letting traffic spikes exhaust the service.
+- **Enforce rate and concurrency limits**: protect exposed endpoints with explicit per-caller or per-endpoint rate or concurrency bounds, returning standard throttling responses with retry guidance (e.g., `429 Too Many Requests` with `Retry-After`).
 
 ## Transport Encryption and Credentials
 
-- **Require encrypted transport for exposed APIs**: serve Web API endpoints over encrypted transport (HTTPS/TLS) at deployment (terminated at the application or a trusted reverse proxy directly in front of it) so credentials, payloads, and responses cannot be intercepted or tampered with in transit; reserve unencrypted loopback HTTP strictly for isolated local development or automated test harnesses (`security.md`, when present).
-- **Accept credentials in headers or bodies over encrypted transport only**: for authenticated endpoints, accept bearer tokens, API keys, and credentials solely in HTTP headers (e.g., `Authorization`) or request bodies transmitted over that encrypted channel, and reject credentials passed in URL paths or query strings, which persist unencrypted in access logs, proxies, and browser histories (`security.md`, when present).
+- **Require encrypted transport for exposed APIs**: serve Web API endpoints over encrypted transport (HTTPS/TLS) at deployment (terminated at the application or a trusted reverse proxy directly in front of it); reserve unencrypted loopback HTTP strictly for isolated local development or automated test harnesses (`security.md`, when present).
+- **Accept credentials in headers or bodies over encrypted transport only**: for authenticated endpoints, accept bearer tokens, API keys, and credentials solely in HTTP headers (e.g., `Authorization`) or request bodies transmitted over that encrypted channel, and reject credentials passed in URL paths or query strings (`security.md`, when present).

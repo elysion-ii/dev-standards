@@ -30,7 +30,7 @@ Batch questions with `AskUserQuestion`, up to 4 per call, repeating calls until 
 2. **Check the working tree.** Run `git status`. If dirty, ask via `AskUserQuestion` whether to proceed anyway — audit fixes should not mix inadvertently with unrelated uncommitted edits.
 3. **Load rules and repository map (`standard.md` AUDIT step 1).**
    - Read root `AGENTS.md` (and any nested `AGENTS.md`).
-   - Read every file under `docs/rules/` in full.
+   - Read every rule file under `docs/rules/` in full. The `*.rationale.md` files are not part of this reading: read the one paired with a rule when a finding depends on the rule's reason — its purpose is unclear, the rule text does not settle a boundary case, or an exception is in question (`standard.md` How to Use These Rules, Required reading).
    - Read every specification under `docs/specs/`, behavior ledgers (`docs/references/<App>/unconfirmed-behavior.md`, `violating-behavior.md`), `docs/references/code-map.md`, and any existing deferred-violation notes under `docs/notes/`.
    - Confirmation: list every file loaded, and for multi-application repositories note any conditional rule file under `docs/rules/` skipped for an application whose factual `Applies when` condition is false.
 
@@ -38,7 +38,7 @@ Batch questions with `AskUserQuestion`, up to 4 per call, repeating calls until 
 
 ## Phase 2: Inspect the repository (`standard.md` AUDIT steps 2–3)
 
-1. **Enumerate target files.** Collect every tracked non-binary file from `git ls-files` plus any newly added non-ignored files, excluding dev-standards-managed rule files under `docs/rules/` (never repository-authored `<App>.md` files).
+1. **Enumerate target files.** Collect every tracked non-binary file from `git ls-files` plus any newly added non-ignored files, excluding dev-standards-managed rule and rationale files under `docs/rules/` (never repository-authored files such as `docs/rules/<App>.md` and `docs/rules/<App>.rationale.md`).
 2. **Inspect folder by folder without sampling.** Check every line of every target file against:
    - Universal shared rules (`standard.md`, `documentation.md`, `specs.md`, `testing.md`)
    - Applicable conditional shared rules present in `docs/rules/`

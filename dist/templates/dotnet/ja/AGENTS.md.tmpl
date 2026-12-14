@@ -29,16 +29,17 @@
 ## 規則とAUDIT
 
 `docs/rules/` の規則は3層で構成される。
-- **アプリルール**: `docs/rules/{{APP_NAME}}.md`(本リポジトリ固有の規則および上書き)
+- **アプリルール**: `docs/rules/{{APP_NAME}}.md`(本リポジトリ固有の規則および上書き。その理由は `docs/rules/{{APP_NAME}}.rationale.md` にある)
 - **スタックルール**: `docs/rules/dotnet.md`、および `docs/rules/` にある .NET の分割ルールファイルすべて(例: `dotnet-client.md`)(dev-standards 管理)
 - **共有ルール**: 普遍的な共有標準(`docs/rules/standard.md`、`docs/rules/documentation.md`、`docs/rules/specs.md`、`docs/rules/testing.md`)、および `docs/rules/` にある条件付き共有ルールファイルすべて(dev-standards 管理)
 
 **競合時の優先順位**: アプリルール > スタックルール > 共有ルール
 
 - **規則の適用範囲**: 変更が従う規則ファイルと仕様、および未配置の条件付き共有ルール分野を報告する条件は、`docs/rules/standard.md` の How to Use These Rules 節に記載されている。{{APP_NAME}} の仕様は `docs/specs/{{APP_NAME}}.md` である
-- **規則の読み込み**: コードを書き始める前(計画から実装へ移行する時点を含む)に、本ファイル、`docs/rules/` 配下の該当するすべてのファイル、`docs/specs/{{APP_NAME}}.md`、および `docs/references/code-map.md` を読むこと
+- **規則の読み込み**: コードを書き始める前(計画から実装へ移行する時点を含む)に、本ファイル、`docs/rules/` 配下の該当するすべての規則ファイル(`*.rationale.md` は除く — 規則の理由を参照)、`docs/specs/{{APP_NAME}}.md` とその挙動台帳(存在する場合は `docs/references/{{APP_NAME}}/` 配下。`docs/rules/specs.md` の Ledgers)、および `docs/references/code-map.md` を読むこと
+- **規則の理由**: `docs/rules/` 配下の規則ファイルにはそれぞれ、その規則の理由を収めた対の `<name>.rationale.md` がある。平時の読み込み(規則の読み込み、セッション開始フック、AUDIT)では読まない。規則と対になるファイルは、その規則の理由が必要なときに、`docs/rules/standard.md` の How to Use These Rules — Required reading の記載に従って読むこと
 - **完了ゲート(AUDIT)**: 実装タスクの完了を報告する前に、`docs/rules/standard.md` 末尾のAUDITゲートを通過すること
-- **ファイルの編集権限**: dev-standards が管理する `docs/rules/` 配下の規則ファイルは、固定したタグからの複製である。リポジトリ・アプリ固有の規則は `docs/rules/{{APP_NAME}}.md` で管理している
+- **ファイルの編集権限**: dev-standards が管理する `docs/rules/` 配下の規則ファイルと理由ファイルは、固定したタグからの複製である。リポジトリ・アプリ固有の規則は `docs/rules/{{APP_NAME}}.md`、その理由は `docs/rules/{{APP_NAME}}.rationale.md` で管理している
 
 ## コマンド
 
@@ -94,7 +95,7 @@ xUnit テストプロジェクト。
 `guides/`, `references/`, `investigations/`, `notes/`, `plans/`, `inbox/`, `archive/`)に配置する。
 ドキュメントの作成・変更・移動・改名・アーカイブまたは削除の前(配置に迷ったときも)には、必ず `docs/rules/documentation.md`(本リポジトリに配布済み)を読むこと。配置・命名・front matter はそこで定義されている。
 
-- `docs/rules/` — 規則本文: 普遍的な共有ルール(`docs/rules/standard.md`、`docs/rules/documentation.md`、`docs/rules/specs.md`、`docs/rules/testing.md`)、`docs/rules/dotnet.md`、本リポジトリに配布された条件付き共有ルールと .NET の分割ルールのファイル(いずれも dev-standards 管理)、および `docs/rules/{{APP_NAME}}.md`(アプリ固有規則)
+- `docs/rules/` — 規則本文: 普遍的な共有ルール(`docs/rules/standard.md`、`docs/rules/documentation.md`、`docs/rules/specs.md`、`docs/rules/testing.md`)、`docs/rules/dotnet.md`、本リポジトリに配布された条件付き共有ルールと .NET の分割ルールのファイル(いずれも dev-standards 管理)、および `docs/rules/{{APP_NAME}}.md`(アプリ固有規則)。規則ファイルはそれぞれ対の `<name>.rationale.md`(その規則の理由)を持つ
 - `docs/specs/{{APP_NAME}}.md` — {{APP_NAME}} の仕様書: 何をするか
 - `docs/references/code-map.md` — 機能フォルダと共有機構の置き場所
 - `docs/adr/` — ADR (Architecture Decision Record)。退役した ADR は `docs/adr/archive/` へ移動する

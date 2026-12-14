@@ -10,9 +10,12 @@ algorithms do not belong here. Spec-first: when a change requires behavior not w
 here, update this document **before** implementing (see the Specifications section of
 `docs/rules/standard.md`).
 
-Source of truth precedence: table-driven tests > this document > current code.
-Normative input → output details migrate into tests over time; when tests and this
-document disagree, the tests win — fix this document.
+This document states the behavior intended. What {{APP_NAME}} actually does is its
+current code, as its tests verify; this document never establishes that. When the code or
+tests disagree with this document, the divergence is resolved per `docs/rules/specs.md`
+(Classifying an Implementation's Behavior, Handling Each Class) — see
+`docs/rules/documentation.md`, Source of Truth. Exhaustive input → output cases belong in
+table-driven tests, not here (`docs/rules/documentation.md`, Document Responsibilities).
 
 ## Purpose
 

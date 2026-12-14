@@ -20,7 +20,8 @@ is due.
 
 1. For template changes, verify `dist/templates/dotnet/en/` ↔ `ja/` parity (same structure
    and meaning; see `docs/rules/dev-standards.md`).
-2. Run the mapping coverage check below. It must print nothing.
+2. Run the mapping coverage check and the rule rationale pairing check below. Each must
+   print nothing.
 3. Commit to `main` (conventional commits, English).
 4. Choose the version per the criteria in `docs/specs/dev-standards.md` (MAJOR:
    layout/token/mapping-format breaking; MINOR: new content; PATCH: fixes and wording).
@@ -71,3 +72,52 @@ done | sort -u
 The placeholder values in the check (`en`/`ja`, the four app types) mirror the
 placeholder table in `dist/templates/dotnet/mapping.md`; a new placeholder or value
 there is added here in the same commit.
+
+## Rule rationale pairing check
+
+Confirms the pairing stated in `docs/rules/dev-standards.md` (Distributed content —
+Every distributed rule file has its rationale pair), for the distributed rules and for
+this repository's own rules: every rule file `<name>.md` under `dist/rules/` and
+`docs/rules/` has `<name>.rationale.md` beside it, the rationale file's title is the rule
+file's title followed by ` — Rationale`, both files have the same section headings in the
+same order, and each labeled rule (`- **Label**:` or `1. **Label**:`, nested or not) has an
+entry with the identical label under the same heading — except the labels `Applies when`,
+`Applies to`, and `Constraints from other rules`. Run it from the repository root in Git
+Bash (it uses `awk`, `diff`, and `mktemp`). It prints one line per problem and nothing when
+every pair matches:
+
+```bash
+outline() {
+  awk '
+    /^```/ { code = !code; next }
+    code { next }
+    /^#{2,6} / { h = $0; print "H " h; next }
+    /^[[:space:]]*(-|[0-9]+\.)[[:space:]]+\*\*[^*]+\*\*/ {
+      l = $0; sub(/^[[:space:]]*(-|[0-9]+\.)[[:space:]]+\*\*/, "", l); sub(/\*\*.*/, "", l)
+      if (l != "Applies when" && l != "Applies to" && l != "Constraints from other rules") print "L " h " :: " l
+    }' "$1"
+}
+a=$(mktemp); b=$(mktemp)
+for r in dist/rules/*.md docs/rules/*.md; do
+  case "$r" in *.rationale.md | *'*'*) continue ;; esac
+  p="${r%.md}.rationale.md"
+  if [ ! -f "$p" ]; then echo "no rationale: $r"; continue; fi
+  [ "$(grep -m1 '^# ' "$p")" = "$(grep -m1 '^# ' "$r") — Rationale" ] || echo "title mismatch: $p"
+  outline "$r" > "$a"; outline "$p" > "$b"
+  diff "$a" "$b" | sed -n "s#^\([<>]\) #$p \1 #p"
+done
+for p in dist/rules/*.rationale.md docs/rules/*.rationale.md; do
+  [ -f "$p" ] || continue
+  [ -f "${p%.rationale.md}.md" ] || echo "orphan rationale: $p"
+done
+rm -f "$a" "$b"
+```
+
+- `no rationale: <rule file>` — create the rationale file
+- `orphan rationale: <rationale file>` — its rule file is gone: delete or rename it with
+  the rule file
+- `title mismatch: <rationale file>` — fix the rationale file's `# ` title
+- `<rationale file> < H <heading>` or `< L <heading> :: <label>` — the rule file has a
+  heading or labeled rule the rationale file lacks: add the entry
+- `<rationale file> > H ...` or `> L ...` — the rationale file has a heading or entry the
+  rule file lacks (or in another order): rename, move, or remove it to match the rule file

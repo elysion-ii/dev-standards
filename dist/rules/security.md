@@ -11,8 +11,8 @@ path-containment and archive safety live in `file-exchange.md` when present.
 
 ## Keep Secrets and Personal Data Out of Exposure Channels
 
-- **Redact secrets and personal data from diagnostics**: never write passwords, tokens, API keys, private keys, connection credentials, or personal data into application logs, exception messages, crash dumps, or user-facing error responses (`standard.md` Failure Handling and Reporting).
-- **Keep credentials out of URLs**: when transmitting authentication tokens, API keys, or session identifiers over network requests, pass them in request headers or request bodies over an encrypted channel rather than URL paths or query strings, which persist in server access logs, proxies, and browser histories (`web-api.md` Transport Encryption and Credentials, when present). This does not prohibit scoped, short-lived signed direct-transfer URLs governed by `cloud.md` (Short-Lived Signed Transfer URLs, when present).
+- **Redact secrets and personal data from diagnostics**: never write passwords, tokens, API keys, private keys, connection credentials, or personal data into application logs, exception messages, crash dumps, or user-facing error responses — including values the caller submitted in the failing request (`standard.md` Failure Handling and Reporting).
+- **Keep credentials out of URLs**: when transmitting authentication tokens, API keys, or session identifiers over network requests, pass them in request headers or request bodies over an encrypted channel rather than URL paths or query strings (`web-api.md` Transport Encryption and Credentials, when present). This does not prohibit scoped, short-lived signed direct-transfer URLs governed by `cloud.md` (Short-Lived Signed Transfer URLs, when present).
 
 ## Secret Storage and Credential Management
 
@@ -26,7 +26,7 @@ path-containment and archive safety live in `file-exchange.md` when present.
 ## Passwords and Cryptographic Randomness
 
 - **Hash passwords with adaptive password hashing**: when storing or verifying user passwords, store them solely as salted hashes computed with an intentionally slow, memory-hard or adaptive password-hashing function (e.g., Argon2id, bcrypt, PBKDF2) — never plaintext, fast raw digests, or reversible encryption.
-- **Use cryptographic randomness for security values**: generate session tokens, reset codes, nonces, salts, and unpredictable identifiers exclusively with the platform's cryptographically secure random number generator — never general-purpose pseudo-random generators whose sequences can be predicted.
+- **Use cryptographic randomness for security values**: generate session tokens, reset codes, nonces, salts, and unpredictable identifiers exclusively with the platform's cryptographically secure random number generator — never general-purpose pseudo-random generators.
 
 ## Authorization on Every Access
 

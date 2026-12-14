@@ -55,13 +55,15 @@ skills**).
 ## Required structure
 
 Everything distributed lives under `dist/` — the boundary between the product and the
-repository's own maintenance files is that single path prefix.
+repository's own maintenance files is that single path prefix. Every distributed rule file
+`dist/rules/<name>.md` states norms only and is paired with a rationale file
+`dist/rules/<name>.rationale.md` holding the reasons for its rules.
 
 | Path | Must contain |
 |------|--------------|
 | `dist/` | The entire consumption interface — nothing outside it is distributed |
-| `dist/rules/standard.md` | Universal shared core: design principles (separation of concerns, dependency direction, functional core/imperative shell, declared mutation, snapshot before mutate, no lasagna code, one home per piece of knowledge, shared algorithm/local data, change as addition, leave no vestiges, enforce invariants, named constants, resource and lifetime discipline, atomic/re-runnable/conflict-aware writes, synchronous vs asynchronous), conditional-domain index (`Missing conditional rules`), code organization, code comments, spec-first timing, version display and single version definition, explicit deterministic application paths, external-input handling, keeping values out of executed text, failure handling and reporting, build hygiene and static analysis, and the AUDIT procedure |
-| `dist/rules/documentation.md` | Universal documentation rules: document responsibility (including `docs/adr/` for architectural, design, and specification decisions), classification, placement, naming, front matter, writing quality (including explicit reasons separated from provenance, inline or offloaded to `docs/adr/`) and requirement IDs, procedure design, code map (`docs/references/code-map.md`), document lifecycle, and source-of-truth precedence |
+| `dist/rules/standard.md` | Universal shared core: the three rule tiers, the pairing of rule and rationale files and when a rationale file is read (only when a rule's reason is needed), design principles (separation of concerns, dependency direction, functional core/imperative shell, declared mutation, snapshot before mutate, no lasagna code, one home per piece of knowledge, shared algorithm/local data, change as addition, leave no vestiges, enforce invariants, named constants, resource and lifetime discipline, atomic/re-runnable/conflict-aware writes, synchronous vs asynchronous), conditional-domain index (`Missing conditional rules`), code organization, code comments, spec-first timing, version display and single version definition, explicit deterministic application paths, external-input handling, keeping values out of executed text, failure handling and reporting, build hygiene and static analysis, and the AUDIT procedure |
+| `dist/rules/documentation.md` | Universal documentation rules: document responsibility (including `docs/adr/` for architectural, design, and specification decisions), classification, placement, naming, front matter, writing quality (including explicit reasons separated from provenance — for `docs/rules/` in the rationale file paired with each rule file, for specifications inline — with deep context offloaded to `docs/adr/`) and requirement IDs, procedure design, code map (`docs/references/code-map.md`), document lifecycle (including the retirement-date prefix of archived non-ADR documents), and source of truth (current code and its tests are the facts; documents are references, and a divergence is resolved, never decided in a document's favor) |
 | `dist/rules/specs.md` | Universal specification rules: what a specification states about each decision of the application (the questions it answers), decision authority (`requester` vs `developer`) and self-contained reasons, where each answer and reason comes from, and how an existing implementation's behavior that no answer confirms is classified, handled, and recorded in ledgers beside the specification |
 | `dist/rules/testing.md` | Universal testing rules: test layers (unit, boundary, end-to-end) and which an application has, environment independence, test data, structure, change coverage, boundary and end-to-end tests, requirement coverage, and when each layer runs |
 | `dist/rules/cli.md` | Conditional shared rule file for applications exposing a command-line interface: command structure, option/subcommand naming and syntax, help, output streams, exit codes, configuration precedence, and version output. Stack-agnostic; opens with an `Applies when` boundary |
@@ -75,9 +77,10 @@ repository's own maintenance files is that single path prefix.
 | `dist/rules/values.md` | Conditional shared rule file for applications persisting or exchanging precision-sensitive values: decimal/minor-unit money representation, explicit rounding, UTC instant and calendar-date types, culture-invariant serialization, and Unicode-aware text limits and comparisons. Stack-agnostic; opens with an `Applies when` boundary |
 | `dist/rules/web-api.md` | Conditional shared rule file for applications exposing HTTP or Web APIs: uniform error payloads and HTTP status codes, keyset/cursor pagination, additive contract evolution, request size and rate bounds, and encrypted credential transport. Stack-agnostic; opens with an `Applies when` boundary |
 | `dist/rules/<stack>.md` | Stack rule files (`dotnet.md`, `dotnet-client.md`, ...), each starting with an enforcement matrix that classifies every rule as mechanically `Enforced` (when fully checked by tooling) or `AUDIT`-checked (naming partial mechanisms and manual checks) |
-| `dist/templates/shared/` | Stack-agnostic templates and shared catalog: generic router `AGENTS.md`, `CLAUDE.md.tmpl`, `settings.json.tmpl` (Claude Code hooks), `hooks.json.tmpl` (Codex hooks), and `rules-mapping.md` (single source cataloging all distributed rule files, their category, and optional shared starter files) |
+| `dist/rules/<name>.rationale.md` | One rationale file beside every rule file above: the reasons for every rule of that file, under the rule file's title followed by ` — Rationale`, the same section headings, and one entry per labeled rule with the identical label. Like its rule file it carries no front matter and no token, and it is self-contained within the distributed files; it states no obligation of its own |
+| `dist/templates/shared/` | Stack-agnostic templates and shared catalog: generic router `AGENTS.md`, `CLAUDE.md.tmpl`, `settings.json.tmpl` (Claude Code hooks), `hooks.json.tmpl` (Codex hooks) — whose session-start hooks list the rule files under `docs/rules/` without the rationale files — and `rules-mapping.md` (single source cataloging all distributed rule files with their rationale files, their category, and optional shared starter files) |
 | `dist/templates/dotnet/common/` | Language-independent scaffold files |
-| `dist/templates/dotnet/en/`, `ja/` | Language variants in parity: `AGENTS.md`, `README`, `ADR-0001`, `Setup.iss`, app-rules, spec, and code-map skeletons |
+| `dist/templates/dotnet/en/`, `ja/` | Language variants in parity: `AGENTS.md`, `README`, `ADR-0001`, `Setup.iss`, app-rules and app-rules rationale, spec, and code-map skeletons |
 | `dist/templates/<stack>/mapping.md` | The stack's scaffold mapping (see **Scaffold mapping**); `dist/templates/dotnet/mapping.md` for .NET |
 | `dist/tools/<tool>/` | One directory per opt-in tool: files a consuming repository copies only when it needs the tool, and a `README.md` stating the tool's prerequisites, which files to copy where, how to run it, and what it produces |
 | `dist/tools/sqlserver/` | Schema export of SQL Server databases into SQL database projects, and disposable SQL Server test servers built from those projects in a dedicated WSL distribution running Docker Engine |
@@ -87,7 +90,9 @@ repository's own maintenance files is that single path prefix.
 ## Distribution contract
 
 - `dist/rules/*.md` are copied **byte-identical** into each consuming repository at
-  `docs/rules/` — no front matter, no in-file markers, no token replacement:
+  `docs/rules/` — no front matter, no in-file markers, no token replacement — always as
+  pairs: a rule file is selected, copied, updated, and retired together with its
+  rationale file, as one row of `dist/templates/shared/rules-mapping.md` pairs them:
   - The four **universal shared files** (`standard.md`, `documentation.md`, `specs.md`,
     `testing.md`) go to every repository.
   - The ten **conditional shared files** (`cli.md`, `client.md`, `cloud.md`,
@@ -102,8 +107,8 @@ repository's own maintenance files is that single path prefix.
   this contract.
 - Every generated `.NET` repository receives the pair `docs/rules/<App>.md` ↔
   `docs/specs/<App>.md` (same identifier, declared in its `AGENTS.md` Applications
-  table), `docs/references/code-map.md`, and an `AGENTS.md` router that holds no rule
-  text.
+  table), the application rules file's rationale file `docs/rules/<App>.rationale.md`,
+  `docs/references/code-map.md`, and an `AGENTS.md` router that holds no rule text.
 - `dist/tools/<tool>/` files are copied verbatim — no token replacement — into a
   consuming repository only when that repository adopts the tool, to the place the
   tool's README names. Scaffolding and retrofit do not generate them: the stack's
@@ -116,7 +121,9 @@ repository's own maintenance files is that single path prefix.
 
 - **Shared rules mapping (`dist/templates/shared/rules-mapping.md`)**: read by `sync-rules`
   and stack scaffolding skills from the tag they apply. It is the single source listing
-  every distributable file under `dist/rules/`, classifying each as universal shared,
+  every distributable rule file under `dist/rules/` together with its rationale file (one
+  row per pair, which tooling distributes, updates, and retires as one unit), classifying
+  each pair as universal shared,
   conditional shared, or stack-specific (when a file applies is stated only in that file's opening `**Applies when**` paragraph, which tooling reads from the same tag), listing the
   optional **Shared starter files** (`AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`,
   `.codex/hooks.json`) for repositories without a stack template set, and registering
@@ -141,7 +148,7 @@ repository's own maintenance files is that single path prefix.
 - Five agent skills live under `skills/`:
   - `skills/sync-rules/` — stack-agnostic rule synchronization: fetches initial rules into
     a fresh repository or brings an existing repository's `docs/rules/` onto the newest
-    tag (adding newly applicable conditional rules, updating stale managed files,
+    tag, pair by pair (adding newly applicable conditional rules, updating stale managed files,
     prompting to retire obsolete managed files, and optionally copying shared starter files
     listed in `dist/templates/shared/rules-mapping.md`)
   - `skills/init-dotnet-app/` — scaffolds a new .NET repository from
@@ -194,18 +201,20 @@ repository's own maintenance files is that single path prefix.
     `specs.md`, `testing.md`), plus any conditional shared files distributed to the
     repository
   On conflict the more specific rule wins: Application rules > Stack rules > Shared
-  rules. Every distributed universal file is read and applied to every change; a
-  conditional shared or conditionally scoped stack file present in `docs/rules/` opens
-  with `**Applies when**` and is skipped in multi-application repositories only for
-  applications where its condition is false.
+  rules. Every rule file `<name>.md` has its reasons in `<name>.rationale.md` beside it,
+  distributed and authored files alike. Every distributed universal rule file is read and
+  applied to every change, while a rationale file is read only when a rule's reason is
+  needed (`standard.md` How to Use These Rules); a conditional shared or conditionally
+  scoped stack file present in `docs/rules/` opens with `**Applies when**` and is skipped
+  in multi-application repositories only for applications where its condition is false.
 - `AGENTS.md` is the only router: repository facts, commands, the Applications table,
   the path to the code map (`docs/references/code-map.md`, never an inline table), and
   reading/AUDIT instructions.
 - Scope rule for every docs category: directly under `docs/<category>/` =
   repository-wide; `<App>.md` or `<App>/` = application-specific.
-- Managed vs. authored: distributed files under `docs/rules/` are never edited in
-  consumers; application rules files, specifications, and code maps are
-  repository-authored.
+- Managed vs. authored: distributed files under `docs/rules/` (rule and rationale
+  files) are never edited in consumers; application rules files and their rationale
+  files, specifications, and code maps are repository-authored.
 
 ## Versioning contract
 
@@ -228,6 +237,9 @@ repository's own maintenance files is that single path prefix.
 - `dist/rules/` files are token-free and repository-agnostic.
 - Shared rule files never contradict each other: each subject is stated in exactly one
   canonical rule file.
+- Every distributed rule file has its rationale file in `dist/rules/`, with matching
+  title, section headings, and labeled entries, and states no reason itself; the rule
+  rationale pairing check in `docs/guides/release.md` confirms it.
 - Distributed bytes at a tag never change after the tag is published.
 - Every file under `dist/templates/`, `dist/rules/`, and `dist/tools/` is named by
   `dist/templates/shared/rules-mapping.md` or a stack's `dist/templates/<stack>/mapping.md`,

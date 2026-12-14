@@ -28,7 +28,7 @@ generated**).
   | Placeholder | Values | Selected by |
   |---|---|---|
   | `{type}` | `console` / `wpf` / `winui3` / `win32` | the app type (Console / WPF / WinUI 3 / Win32 P/Invoke) |
-  | `{lang}` | `en` / `ja` | the language of developer-facing documents (`AGENTS.md`, README, ADR, code map, rules and spec skeletons) |
+  | `{lang}` | `en` / `ja` | the language of developer-facing documents (`AGENTS.md`, README, ADR, code map, and the rules, rationale, and spec skeletons) |
   | `{ilang}` | `en` / `ja` | the language of the end-user-facing installer wizard (only when client packaging applies) |
 
 - **Processing**: every row in **Always generated**, **Type-specific entry points**,
@@ -42,14 +42,15 @@ generated**).
      same decision that selects the **Client packaging** rows
   2. **Tokens.** Every `{{TOKEN}}` is replaced by literal string replacement
 
-  No marker or token remains in a generated file. Distributed rule files selected from
-  `dist/templates/shared/rules-mapping.md` are copied verbatim with no processing.
+  No marker or token remains in a generated file. Distributed rule and rationale files
+  selected from `dist/templates/shared/rules-mapping.md` are copied verbatim with no
+  processing.
 - **Retrofit class** assigns every target to the scope retrofit reconciles it in:
 
   | Class | What falls in it |
   |---|---|
   | mechanism | configuration, build scripts, harness settings, and the router |
-  | authored | the application rules file, the specification, and the code map — ensured to exist, then maintained by the repository |
+  | authored | the application rules file and its rationale file, the specification, and the code map — ensured to exist, then maintained by the repository |
   | substance | the application's own code and content — retrofit never diffs it against a template or overwrites it from one; `audit-repo` audits existing code against the local `docs/rules/` |
 
 ## Always generated
@@ -69,6 +70,7 @@ generated**).
 | `{{APP_NAME}}.Tests/SanityTest.cs` | `dist/templates/dotnet/common/SanityTest.cs.tmpl` | substance |
 | `build/Build.ps1` | `dist/templates/dotnet/common/build/Build.ps1.tmpl` | mechanism |
 | `docs/rules/{{APP_NAME}}.md` | `dist/templates/dotnet/{lang}/app-rules.md.tmpl` | authored |
+| `docs/rules/{{APP_NAME}}.rationale.md` | `dist/templates/dotnet/{lang}/app-rules.rationale.md.tmpl` | authored |
 | `docs/specs/{{APP_NAME}}.md` | `dist/templates/dotnet/{lang}/spec.md.tmpl` | authored |
 | `docs/references/code-map.md` | `dist/templates/dotnet/{lang}/code-map.md.tmpl` | authored |
 | `docs/adr/0001-cancellation-token-plumbing.md` | `dist/templates/dotnet/{lang}/0001-cancellation-token-plumbing.md.tmpl` | substance |
@@ -119,11 +121,12 @@ Generated only when the scaffolding user selects the file.
 ## Rule distribution
 
 `dist/templates/shared/rules-mapping.md` is the single catalog of every distributed rule
-file under `dist/rules/`. On new `.NET` repositories, `init-dotnet-app` copies the four
-**Universal shared rules** and `.NET` `dotnet.md` unconditionally, pre-selects the app-type
-defaults below, and offers all remaining **Conditional shared rules** from
-`dist/templates/shared/rules-mapping.md` for user selection. On existing repositories,
-`sync-rules` synchronizes `docs/rules/`.
+file under `dist/rules/` and its paired rationale file. On new `.NET` repositories,
+`init-dotnet-app` copies the four **Universal shared rules** and `.NET` `dotnet.md`
+unconditionally, pre-selects the app-type defaults below, and offers all remaining
+**Conditional shared rules** from `dist/templates/shared/rules-mapping.md` for user
+selection — every selected rule file together with its rationale file, as that mapping's
+rows pair them. On existing repositories, `sync-rules` synchronizes `docs/rules/`.
 
 | App type / Packaging | Default additional rules from `rules-mapping.md` | Client packaging |
 |---|---|---|
@@ -174,8 +177,8 @@ packaging applies to the repository.
 | `build/Setup_{{APP_NAME}}.iss` *(Client packaging only)* | `#ifndef MyAppVersion` guard and **no** `#define MyAppVersion` | the guard block from `Setup.iss.tmpl`; delete the local `#define` |
 | `build/Setup_{{APP_NAME}}.iss` *(Client packaging only)* | the `[Files]` section ships the whole publish directory (wildcard `Source`), not a named executable | the `[Files]` block from `Setup.iss.tmpl`, keeping project-specific entries such as a user-config file installed with `onlyifdoesntexist` (`dotnet-client.md` NATIVEDEP) |
 | `.claude/settings.local.json` | permissions.allow ⊇ the template's entries | add missing entries; never remove existing ones |
-| `.claude/settings.json`, `.codex/hooks.json` | the shared templates' session-start and pre-commit hook entries | merge the missing hook entries; never remove existing ones |
-| `AGENTS.md` | router shape: facts, commands, Applications table, Code Map path, always-distributed rule files named by path with selectively distributed ones referred to as the files under `docs/rules/` (never enumerated), the build text of the repository's `clientPackaging` state, read/AUDIT instructions, **no rule text** | reshape per `{lang}/AGENTS.md.tmpl` when rule text is consolidated (rule text found here is consolidation input, not a deletion target) |
+| `.claude/settings.json`, `.codex/hooks.json` | the shared templates' session-start and pre-commit hook entries, with the session-start entry listing the files under `docs/rules/` except `*.rationale.md` (`! -name '*.rationale.md'` in `command`; `-notlike '*.rationale.md'` in the Codex `commandWindows`) | merge the missing hook entries; replace a session-start entry that lists every file under `docs/rules/` (the template's entry before the rationale exclusion) with the template's entry; never remove other existing entries |
+| `AGENTS.md` | router shape: facts, commands, Applications table, Code Map path, always-distributed rule files named by path with selectively distributed ones referred to as the files under `docs/rules/` (never enumerated), the build text of the repository's `clientPackaging` state, read/AUDIT instructions including the Rule Reasons instruction (`*.rationale.md` files left out of regular reading and read when a rule's reason is needed), **no rule text** | reshape per `{lang}/AGENTS.md.tmpl` when rule text is consolidated (rule text found here is consolidation input, not a deletion target) |
 | `AGENTS.md` | a Code Map section naming `docs/references/code-map.md` and carrying **no** inline Shared Knowledge table | the section from `{lang}/AGENTS.md.tmpl`, paired with `docs/references/code-map.md` (`{lang}/code-map.md.tmpl`). Where the existing `AGENTS.md` carries an inline `Shared Knowledge` table, migrate valid feature-folder and shared-mechanism rows (`standard.md` One Home per Piece of Knowledge; `documentation.md` Code Map) into `docs/references/code-map.md` and drop entries that name individual types without shared knowledge (report duplicates instead of listing) |
 | `CLAUDE.md` | contains exactly `@AGENTS.md` | rewrite after rule text is consolidated |
 | `.editorconfig`, `.gitignore`, `.gitattributes` | byte-equal or a recognizable superset of the template (including `IDE0130 = warning` and updated `VAR` suggestion entries) | equal/superset: skip; otherwise *ask* with the diff. An `.editorconfig` section that suppresses RS0030 never makes a superset: it is reported as the `BannedSymbols.txt` row states. **Line endings:** `eol=` in `.gitattributes` and `end_of_line` in `.editorconfig` are ported together, with the same values, or not at all. When the run changes either, report prominently that Git does not rewrite the files already checked out: every existing clone, the one the run worked in included, re-checks out its working tree once, after the change is committed and with no uncommitted work (`git rm -r -q --cached . && git reset -q --hard`). Until a clone does, the format check reports ENDOFLINE in every file whose working copy has the other line ending, and `dotnet format` fixes only the C# files among them |

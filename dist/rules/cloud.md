@@ -25,4 +25,4 @@ principles live in `security.md` when present.
 
 ## Verified Backup Restoration
 
-- **Periodically test restoring backups**: configure automated backups with defined recovery point and recovery time targets for durable cloud-stored data, and periodically run operational recovery drills restoring backups into an isolated non-production environment (distinct from automated repository-built boundary test suites under `testing.md`) to verify completeness, decryption, and usability.
+- **Periodically test restoring backups**: configure automated backups with defined recovery point and recovery time targets for durable cloud-stored data, and periodically run operational recovery drills restoring backups into an isolated non-production environment (distinct from automated repository-built boundary test suites under `testing.md`), confirming that the restored data is complete, decrypts, and is usable.

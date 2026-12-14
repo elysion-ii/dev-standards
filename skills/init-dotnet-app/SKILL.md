@@ -6,7 +6,7 @@ allowed-tools: AskUserQuestion, Read, Write, Bash, Glob
 
 # init-dotnet-app
 
-Initialize a new .NET application in the current directory (= cloned repo root). Creates a single-`.slnx` solution structure with gated build configuration, optional client packaging (`Installer.ps1`, `Menu.bat`, Inno Setup `.iss`), a concrete `AGENTS.md` router, `docs/references/code-map.md`, selectively distributed shared/stack rules at `docs/rules/`, and skeletons for the application rules file and the specification.
+Initialize a new .NET application in the current directory (= cloned repo root). Creates a single-`.slnx` solution structure with gated build configuration, optional client packaging (`Installer.ps1`, `Menu.bat`, Inno Setup `.iss`), a concrete `AGENTS.md` router, `docs/references/code-map.md`, selectively distributed shared/stack rules (each rule file with its rationale file) at `docs/rules/`, and skeletons for the application rules file, its rationale file, and the specification.
 
 Templates, rules, and mappings come from the public repository **`elysion-ii/dev-standards`**, cloned at its newest release tag. Network access is required; there is no local fallback.
 
@@ -16,7 +16,7 @@ STANDARDS_TAG        = the newest semver tag on the remote, resolved in Step 2
 MAPPING              = <STD>/dist/templates/dotnet/mapping.md
 MAPPING_FORMAT       = 2   (the .NET mapping format this copy of the skill is written for)
 RULES_MAPPING        = <STD>/dist/templates/shared/rules-mapping.md
-RULES_MAPPING_FORMAT = 1   (the shared rules mapping format this copy of the skill is written for)
+RULES_MAPPING_FORMAT = 2   (the shared rules mapping format this copy of the skill is written for)
 ```
 
 This skill carries no list of target paths or distributed rule files. Template paths, client-packaging separation, and app-type rule defaults are read from `MAPPING`, and distributed rule entries are read from `RULES_MAPPING` in the clone, so the generated repository always matches the tag being applied.
@@ -75,7 +75,7 @@ The clone is untracked and nothing ignores it, so it must be gone before the run
 
 ## Step 3: Conflict detection (abort-on-conflict)
 
-Build the full list of potential target paths from every template section of `MAPPING` (**Always generated**, **Client packaging**, **Type-specific entry points**, **Optional**) and all distributed rule `Target` entries in `RULES_MAPPING`, using `defaultName` for `{{APP_NAME}}`. Then check existence:
+Build the full list of potential target paths from every template section of `MAPPING` (**Always generated**, **Client packaging**, **Type-specific entry points**, **Optional**) and all distributed rule `Target` and `Rationale target` entries in `RULES_MAPPING`, using `defaultName` for `{{APP_NAME}}`. Then check existence:
 
 ```bash
 for f in <each target path>; do test -e "$f" && echo "$f"; done
@@ -162,7 +162,7 @@ Note to the user that all **Universal shared rules** and the default `.NET` core
 | `{{APP_UI_DESCRIPTION}}` | See table below |
 | `{{APP_ID_GUID}}` | (Only when `clientPackaging = true`) `powershell -Command "[guid]::NewGuid().ToString().ToUpper()"` |
 | `{{YEAR}}` | `date +%Y` |
-| `{{DATE}}` | `date +%F` (ISO date, used as `created` front matter in rules/spec/code-map skeletons) |
+| `{{DATE}}` | `date +%F` (ISO date, used as `created` front matter in the rules, rationale, spec, and code-map skeletons) |
 | `{{AUTHOR}}` | (LICENSE only) `git config user.name` if non-empty, else literal `[Author]` |
 
 ### TFM rules
@@ -223,12 +223,12 @@ Confirmation: every selected template row has a written target, no client-packag
 
 ## Step 9: Distribute rules
 
-**Rules** (single copy — rule bodies live only in `docs/rules/`): from `RULES_MAPPING`, copy verbatim (no token replacement) from `<STD>/<Source>` to `<Target>`:
+**Rules** (single copy — rule bodies live only in `docs/rules/`): from `RULES_MAPPING`, copy verbatim (no token replacement) the rule file of each row below from `<STD>/<Source>` to `<Target>`, and its rationale file from `<STD>/<Rationale source>` to `<Rationale target>` — never one file of a pair without the other:
 - every row of **Universal shared rules**
 - the `.NET` core stack rule from **Stack rules**
 - every conditional shared rule and conditional stack rule selected in Step 6.
 
-These are dev-standards-managed files, copied byte-identical apart from line endings (written with the line ending the generated `.gitattributes` assigns, per **Operational Notes**; git stores them as LF, so the committed content still equals dev-standards) (no in-file marker — `AGENTS.md` marks them as managed); the application rules file, specification, and code map generated in Step 8 are repository-authored.
+These are dev-standards-managed files, copied byte-identical apart from line endings (written with the line ending the generated `.gitattributes` assigns, per **Operational Notes**; git stores them as LF, so the committed content still equals dev-standards) (no in-file marker — `AGENTS.md` marks them as managed); the application rules file and its rationale file, the specification, and the code map generated in Step 8 are repository-authored.
 
 No skill is copied into the generated repository. `dist/skills/` was retired in dev-standards v4.0.0 — the operational skills dev-standards publishes under `skills/` (`sync-rules`, `init-dotnet-app`, `retrofit-dotnet-app`, `audit-repo`, `specify-app`) are installed in a user's harness, never generated into a repository. Do NOT create `.claude/skills/doc-placement/`, `.claude/skills/merge-pr/`, `.agents/skills/doc-placement/`, or `.agents/skills/merge-pr/` — nor a `standards` skill.
 
@@ -261,7 +261,7 @@ Generated templates:
   docs/references/code-map.md
 
 Distributed rules (docs/rules/):
-  <every file copied from RULES_MAPPING>
+  <every rule and rationale file copied from RULES_MAPPING>
 
 Next steps:
   1. dotnet restore {{APP_NAME}}/{{APP_NAME}}.csproj
